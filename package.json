@@ -1,0 +1,19 @@
+{
+  "name": "versalo-landing",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --port 4321",
+    "serve": "node scripts/serve-dist.mjs",
+    "test": "astro build && playwright test",
+    "lighthouse": "lighthouse http://localhost:4321/ --form-factor=mobile --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=./lighthouse-report.json --chrome-flags=\"--headless=new\" --quiet",
+    "og": "node scripts/og.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "astro": "^7.5.1",
+    "lighthouse": "^13.8.0"
+  }
+}
