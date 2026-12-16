@@ -7,7 +7,7 @@
   <form id="signup-form" method="post" novalidate>
     <div class="field">
       <label for="name">Your name</label>
-      <input id="name" name="name" type="text" autocomplete="name" aria-describedby="name-error" />
+      <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error" />
       <p class="error" id="name-error"></p>
     </div>
     <div class="field">
@@ -19,6 +19,7 @@
         autocomplete="email"
         inputmode="email"
         spellcheck="false"
+        required
         aria-describedby="email-error"
       />
       <p class="error" id="email-error"></p>
