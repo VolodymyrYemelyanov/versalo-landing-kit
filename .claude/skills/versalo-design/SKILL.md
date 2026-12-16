@@ -69,7 +69,7 @@ Define these once as CSS custom properties in `src/layouts/Base.astro` (`:root`)
 
 ### Hero
 
-- Desktop (1024px and up): two columns, about 55/45. Left: the exact headline, one supporting sentence, and one primary CTA `<a class="button" href="#signup">` (for example "Start your free trial"). Right: the storefront preview.
+- Desktop (1024px and up): two columns, about 55/45. Left: the exact headline, one supporting sentence, and one primary CTA `<a class="button" href="#signup">` (for example "Get started"). Right: the storefront preview.
 - Mobile: headline, sentence and CTA first; the preview below them. The CTA is visible without scrolling at 390x844.
 - The headline text is the LCP element: render it as plain text, with no animation and no hidden-then-shown effect.
 
