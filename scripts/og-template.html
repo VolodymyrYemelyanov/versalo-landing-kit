@@ -1,24 +1,87 @@
 <!doctype html>
-<!-- Social preview image. Restyle it to match the page, then run `npm run og`. -->
+<!-- Social preview image. Same tokens as src/layouts/Base.astro. Run `npm run og` after changing it. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <style>
-  html, body { margin: 0; width: 1200px; height: 630px; }
-  body {
-    display: flex; flex-direction: column; justify-content: center; gap: 28px;
-    padding: 0 96px; box-sizing: border-box;
-    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: #0f172a; color: #f8fafc;
+  :root {
+    --color-bg: #FAF9F4;
+    --color-text: #112C25;
+    --color-text-muted: #4A5E56;
+    --color-primary: #096247;
+    --color-accent: #D4F68A;
+    --color-card: #FFFFFF;
+    --color-border: #DDE5DE;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
-  .brand { font-size: 36px; font-weight: 700; letter-spacing: .02em; color: #a5b4fc; }
-  h1 { margin: 0; font-size: 84px; line-height: 1.05; letter-spacing: -.02em; }
-  p { margin: 0; font-size: 34px; color: #cbd5e1; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    display: grid; grid-template-columns: 600px 1fr; align-items: center; gap: 48px;
+    padding: 0 72px;
+    font-family: var(--font-sans);
+    background: var(--color-bg); color: var(--color-text);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+  .logo { width: 48px; height: 48px; }
+  h1 { margin: 36px 0 24px; font-size: 76px; font-weight: 800; line-height: 1.02; letter-spacing: -.03em; }
+  p { margin: 0; font-size: 30px; line-height: 1.35; color: var(--color-text-muted); }
+  .products {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    padding: 28px 24px 52px; border-radius: 28px; background: var(--color-accent);
+  }
+  .product {
+    position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px;
+    border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-card);
+  }
+  .product:last-child { transform: translateY(24px); }
+  .chip {
+    position: absolute; top: 12px; left: 12px; padding: 3px 10px; border-radius: 999px;
+    background: var(--color-accent); font-size: 16px; font-weight: 800; letter-spacing: .04em;
+  }
+  .image { display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 8px; border-radius: 12px; background: var(--color-bg); }
+  .image svg { width: 72%; }
+  .name { font-size: 20px; font-weight: 700; color: var(--color-text); }
+  .price { font-size: 19px; }
+  .cta {
+    margin-top: 8px; padding: 10px 6px; border-radius: 12px; text-align: center;
+    background: var(--color-primary); color: var(--color-card); font-size: 16px; font-weight: 700;
+  }
 </style>
 </head>
 <body>
-  <div class="brand">Versalo</div>
-  <h1>Sell in 30 languages by Friday</h1>
-  <p>Translate your Shopify store in one click.</p>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="shirt" viewBox="0 0 120 120">
+      <path d="M44 18 30 23 12 40l11 16 9-6v54h56V50l9 6 11-16-18-17-14-5q-16 12-32 0Z" fill="#FFFFFF" stroke="#112C25" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M44 18l8 16 8-6 8 6 8-16M60 28v76" fill="none" stroke="#112C25" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#112C25"><circle cx="65" cy="46" r="2.5"/><circle cx="65" cy="62" r="2.5"/><circle cx="65" cy="78" r="2.5"/></g>
+    </symbol>
+  </svg>
+
+  <div>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#096247"/><path d="M8 9l8 15 8-15" fill="none" stroke="#D4F68A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Versalo
+    </div>
+    <h1>Sell in 30 languages by Friday</h1>
+    <p>Translate your Shopify store into 30 languages in one click.</p>
+  </div>
+
+  <div class="products">
+    <div class="product">
+      <span class="chip">EN</span>
+      <div class="image"><svg viewBox="0 0 120 120"><use href="#shirt"/></svg></div>
+      <p class="name">Linen shirt</p>
+      <p class="price">$48</p>
+      <span class="cta">Add to cart</span>
+    </div>
+    <div class="product" lang="fr">
+      <span class="chip">FR</span>
+      <div class="image"><svg viewBox="0 0 120 120"><use href="#shirt"/></svg></div>
+      <p class="name">Chemise en lin</p>
+      <p class="price">48 $</p>
+      <span class="cta">Ajouter au panier</span>
+    </div>
+  </div>
 </body>
 </html>
