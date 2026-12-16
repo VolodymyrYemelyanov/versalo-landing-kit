@@ -23,6 +23,15 @@ grep -c 'window.dataLayer.push({event: "generate_lead", plan: "starter"})' dist/
 
 Both greps on `src` must print a line, and the last one must print `1`: the literal has to survive into the built HTML.
 
+Before the first deploy, also check that the `site` domain in `astro.config.mjs` isn't already used by another project. The local tests fetch `og.png` by path only, so they can't catch this:
+
+```bash
+SITE=$(node -e 'import("./astro.config.mjs").then(m => console.log(m.default.site))')
+curl -s "$SITE/" | grep -cF 'generate_lead'
+```
+
+Before our deploy, the domain should answer `DEPLOYMENT_NOT_FOUND` (prints `0`). If it serves a page that isn't ours, pick another Vercel project name and update `site`.
+
 ## 2. Tests
 
 ```bash
@@ -53,11 +62,19 @@ Take the production URL from `site` in `astro.config.mjs`.
 URL="https://<project>.vercel.app/"
 curl -s "$URL" | grep -oE '<title>[^<]*</title>|<meta (name="description"|property="og:[a-z:]+")[^>]*>|<link rel="canonical"[^>]*>'
 curl -sI "${URL}og.png" | grep -iE '^HTTP|content-type'
+# Fetch the URLs exactly as the live page declares them, not paths rebuilt from $URL.
+HTML=$(curl -s "$URL")
+printf '%s' "$HTML" | grep -cF 'window.dataLayer.push({event: "generate_lead", plan: "starter"})'
+OG=$(printf '%s' "$HTML" | grep -oE 'property="og:image" content="[^"]+"' | cut -d'"' -f4)
+CANONICAL=$(printf '%s' "$HTML" | grep -oE 'rel="canonical" href="[^"]+"' | cut -d'"' -f4)
+curl -sI "$OG" | grep -iE '^HTTP|content-type'
+curl -s "$CANONICAL" | grep -cF 'generate_lead'
 curl -fsSG 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed' --data-urlencode "url=${URL}" -d strategy=mobile -d category=performance | node -e 'const r=JSON.parse(require("node:fs").readFileSync(0,"utf8")).lighthouseResult; const s=r?.categories?.performance?.score; if(r?.runtimeError || typeof s!=="number") process.exit(1); console.log(Math.round(100*s))'
 ```
 
 - Canonical and `og:image` must be absolute `https://` URLs on the production domain.
-- `og.png` must return `200` and `image/png`.
+- `og.png` must return `200` and `image/png`, both at `${URL}og.png` and at the exact `og:image` URL.
+- The live HTML must contain the push literal (`1`), and the canonical URL must serve our page (count of 1 or more), not another project's.
 - Without an API key the PageSpeed API may answer with a quota error (429). Then ask the user to run https://pagespeed.web.dev on the URL (Mobile tab) and paste the score.
 
 ## 6. Report
