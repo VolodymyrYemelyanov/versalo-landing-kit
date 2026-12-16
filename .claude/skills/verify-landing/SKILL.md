@@ -1,11 +1,16 @@
 ---
 name: verify-landing
-description: Full pre-deploy and post-deploy check of the Versalo landing page against SPEC.md - tests, Lighthouse, live meta tags and mobile PageSpeed. Use before every push to main, after every deploy, and whenever the user asks "is it ready" or "check the page".
+description: Full check of the Versalo landing page against SPEC.md - tests, Lighthouse, live meta tags and mobile PageSpeed. Use in local mode before handing a work branch off for release (and before asking to push it), in live mode after Volodymyr deploys, and whenever the user asks "is it ready" or "check the page".
 ---
 
 # Verify the Versalo landing page
 
-Run the steps in order and stop at the first failure: report it and propose a fix.
+Two modes:
+
+- **Local mode** (before handoff): steps 1 to 4, then step 6.
+- **Live mode** (after Volodymyr has deployed and confirmed the production URL): step 5, then step 6.
+
+Run the steps in order and stop at the first failure: report it and propose a fix. This skill only checks and reports; it never pushes, merges or deploys.
 
 ## 1. Exact strings and build
 
@@ -28,7 +33,7 @@ All tests must pass. If one fails, read the Playwright error before changing any
 
 ## 3. Look at it
 
-Start `npm run serve` in the background. With the Playwright MCP, open http://localhost:4321 at 390x844 and at 1280x800 and take screenshots. Try an empty submit, `abc` as the email, then a valid submit. Check in the console that `window.dataLayer` has exactly one `generate_lead`.
+Start `npm run serve` in the background. With the Playwright MCP, open http://127.0.0.1:4322 at 390x844 and at 1280x800 and take screenshots. Try an empty submit, `abc` as the email, then a valid submit. Check in the console that `window.dataLayer` has exactly one `generate_lead`.
 
 ## 4. Lighthouse (local, mobile)
 
@@ -48,7 +53,7 @@ Take the production URL from `site` in `astro.config.mjs`.
 URL="https://<project>.vercel.app/"
 curl -s "$URL" | grep -oE '<title>[^<]*</title>|<meta (name="description"|property="og:[a-z:]+")[^>]*>|<link rel="canonical"[^>]*>'
 curl -sI "${URL}og.png" | grep -iE '^HTTP|content-type'
-curl -s "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${URL}&strategy=mobile&category=performance" | grep -m1 '"score"'
+curl -fsSG 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed' --data-urlencode "url=${URL}" -d strategy=mobile -d category=performance | node -e 'const r=JSON.parse(require("node:fs").readFileSync(0,"utf8")).lighthouseResult; const s=r?.categories?.performance?.score; if(r?.runtimeError || typeof s!=="number") process.exit(1); console.log(Math.round(100*s))'
 ```
 
 - Canonical and `og:image` must be absolute `https://` URLs on the production domain.

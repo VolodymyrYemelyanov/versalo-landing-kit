@@ -14,25 +14,26 @@ All requirements are in `SPEC.md` (IDs R1 to R11). Read it before changing anyth
 
 - `npm run dev`: dev server on http://localhost:4321
 - `npm run build`: static build into `dist/`
-- `npm run serve`: serve the built `dist/` on http://localhost:4321 (`scripts/serve-dist.mjs`). Use this, not `npm run preview`: recent Astro versions move `astro preview` to the background when it runs inside an AI agent, so it exits at once and tools waiting on it fail.
-- `npm test`: build, then run the Playwright tests (Playwright starts `npm run serve` itself)
-- `npm run lighthouse`: mobile Lighthouse on http://localhost:4321 (start `npm run serve` in the background first, stop it afterwards)
+- `npm run serve`: serve the built `dist/` on http://127.0.0.1:4322 (`scripts/serve-dist.mjs`). Keep this separate from the dev server. Don't use `astro preview`: recent Astro versions move it to the background when an AI agent runs it, so tools waiting on it fail.
+- `npm test`: build, then run the Playwright tests (Playwright starts `npm run serve` itself, or reuses one that is already running)
+- `npm run lighthouse`: mobile Lighthouse on http://127.0.0.1:4322 (start `npm run serve` in the background first, stop it afterwards)
 - `npm run og`: regenerate `public/og.png` (1200x630) from `scripts/og-template.html`
 
 ## Structure
 
-- `src/pages/index.astro`: the only page. Keep the `<h1>` here.
-- `src/layouts/Base.astro`: `<html>`, `<head>` with all SEO and Open Graph tags.
-- `src/components/`: `Hero.astro`, `Benefits.astro`, `Pricing.astro`, `SignupForm.astro`, `Footer.astro`.
+- `src/pages/index.astro`: the only page. Compose the sections here.
+- `src/layouts/Base.astro`: `<html>`, `<head>` with all SEO and Open Graph tags, and the design tokens in `:root`.
+- `src/components/`: `Hero.astro` (owns the page's only `<h1>`), `Benefits.astro`, `Pricing.astro`, `SignupForm.astro`, `Footer.astro`.
 - `public/og.png`, `public/favicon.svg` (linked with `<link rel="icon">`; the tests fail on any 404 in the console).
 - `tests/landing.spec.ts`: one or more tests per requirement ID. It already exists and defines the markup contract below. Change a test only if it contradicts `SPEC.md`, and say so.
 
 ## Markup contract used by the tests
 
-- Exactly one `<h1>`.
+- Exactly one `<h1>` on the page.
 - Each benefit block has `data-testid="benefit"` and one `<h3>` (or `<h2>`) plus a sentence of copy.
 - The pricing card has `data-testid="pricing-card"` and contains `Starter` and `$19/month`.
-- Form ids: `#signup-form`, `#name`, `#email`, `#name-error`, `#email-error`, `#signup-success`, and one `[type="submit"]` button in the form.
+- `<section id="signup">` holds the pricing card and the form. The hero CTA is `<a href="#signup">`.
+- Form ids: `#signup-form`, `#name`, `#email`, `#name-error`, `#email-error`, `#signup-success`, and one `[type="submit"]` button in the form. No other `<button>` elements on the page.
 
 ## Exact strings (never rephrase, never reformat)
 
@@ -62,7 +63,7 @@ All requirements are in `SPEC.md` (IDs R1 to R11). Read it before changing anyth
 ## Performance budget (R9, R10): target 95 or more, 90 is the hard limit
 
 - No web fonts (system font stack). No third-party scripts: no GTM, no analytics library. `dataLayer` is a plain array here.
-- No raster images on the page. Icons are small inline SVGs. `og.png` is only for social previews.
+- No raster images on the page. Icons and the hero illustration are small inline SVG plus HTML/CSS. `og.png` is only for social previews.
 - CSS is inlined (`build.inlineStylesheets: "always"`). JS is one inline script, under 2 KB.
 - Mobile first: test at 390 px. Use `max-width: 100%`, `min-width: 0` on grid children, `overflow-wrap: anywhere` for long words; never use fixed widths over 390 px.
 - No layout shift: anything that appears later (errors, the success message) reserves space or appears below the fold.
@@ -70,18 +71,42 @@ All requirements are in `SPEC.md` (IDs R1 to R11). Read it before changing anyth
 ## Copy
 
 - Audience: Shopify store owners who want international sales without hiring translators.
-- Short, concrete, benefit first. No fake testimonials, no made-up customer logos, no invented statistics.
+- Short, concrete, benefit first. No fake testimonials, no made-up customer logos, no invented statistics, no features beyond what SPEC.md describes.
 - Versalo is fictional, so don't claim affiliation with Shopify ("for Shopify stores" is fine, "official Shopify partner" is not).
+
+## Design
+
+Before creating or changing anything visual (CSS, layout, colours, the hero illustration, section order, the OG image), use the `versalo-design` skill. It holds the design tokens, the contrast rules and the layout of every section. Use its CSS custom properties; don't add raw hex colours in components.
 
 ## Workflow
 
 1. Before writing code, re-read `SPEC.md`. For a new requirement, add or update a test first.
-2. After any change: `npm test`. All tests must pass before a commit.
-3. Before every deploy: run the `verify-landing` skill, then ask the `spec-reviewer` subagent for an independent review. Fix every FAIL.
+2. After implementation changes run `npm test`. Resolve failures before committing the page. For setup-only changes before `src/` exists, check the configuration and report the page as pending.
+3. Before handing off for release, run the `verify-landing` skill in local mode, then ask the `spec-reviewer` subagent to review the result. After Volodymyr deploys, run the skill in live mode.
 4. Commits are small, in English, and mention requirement IDs, e.g. `feat(form): inline validation errors (R5)`.
-5. Never `git push --force`. Never commit `.env` or secrets (this project needs none).
+5. Never commit `.env` or secrets (this project needs none).
 6. Keep `README.md` up to date with: the live URL, how to run it, how each requirement was verified, the PageSpeed score with its date, and an "AI usage" section (what Claude Code generated, what was checked by hand, what was changed after review).
 
 ## Use the Playwright MCP to look at the page yourself
 
-After visual changes, start `npm run serve` in the background and open http://localhost:4321 with the Playwright MCP at 390x844 and at 1280x800, take screenshots, and check the form by hand: empty submit, invalid email, valid submit. Do this as well as the tests, not instead of them.
+After visual changes, start `npm run serve` in the background and open http://127.0.0.1:4322 with the Playwright MCP at 390x844 and at 1280x800, take screenshots, and check the form by hand: empty submit, invalid email, valid submit. Do this as well as the tests, not instead of them. Stop the server afterwards.
+
+## Git workflow and permissions
+
+These rules are also enforced by a PreToolUse hook (`.claude/hooks/guard-main.mjs`) and by a ruleset on `main` in GitHub. If the hook blocks a command, don't look for a way around it: stop and ask.
+
+- The main branch is protected and managed only by Volodymyr.
+- Never commit directly to main, never push to main, never merge into main or merge pull requests.
+- Always check the current branch (`git branch --show-current`) before modifying files. If it is main, stop and ask for a working branch.
+- Work only on an approved feature or fix branch.
+- Keep changes local by default.
+- Before EVERY push, show:
+  - the current branch;
+  - the target remote and branch;
+  - the commits to be pushed (`git log --oneline @{u}..` or, for a new branch, `git log --oneline main..`);
+  - a summary of the changes;
+  - the test results.
+- Wait for explicit, one-time approval before each push. A previous approval does not authorize future pushes, and approval to commit does not imply approval to push.
+- Never force push, delete remote branches or push tags.
+- Never bypass these restrictions through scripts, aliases, GitHub CLI, MCP tools or APIs.
+- Production deployments and merges are handled by Volodymyr.

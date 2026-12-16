@@ -7,14 +7,17 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL: 'http://127.0.0.1:4322',
     browserName: 'chromium',
     trace: 'retain-on-failure',
   },
   webServer: {
     command: 'npm run serve',
-    url: 'http://localhost:4321',
-    reuseExistingServer: !process.env.CI,
+    url: 'http://127.0.0.1:4322',
+    // Safe to reuse: serve-dist.mjs reads dist/ from disk on every request, and `npm test` rebuilds first.
+    // With false, a server left running for the Playwright MCP or Lighthouse makes the tests fail with
+    // "port 4322 is already used".
+    reuseExistingServer: true,
     timeout: 60_000,
   },
   projects: [

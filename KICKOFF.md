@@ -5,9 +5,13 @@ The prompts used to build the page, in order. Each step ends with green tests an
 ## 0. One-time setup (human, in the terminal)
 
 ```bash
-npm install
+# First time only, if the folder is not a git repo yet: put the kit on main.
+#   git init -b main && git add -A && git commit -m "chore: project setup, spec, tests and Claude Code config"
+git status --short --branch
+# From a clean main, create a work branch once. On later runs: git switch feat/landing
+git switch -c feat/landing
+npm ci
 npx playwright install chromium
-git init -b main && git add -A && git commit -m "chore: project setup, spec, tests and Claude Code config"
 claude
 ```
 
@@ -15,7 +19,7 @@ In Claude Code: `/mcp` should list `playwright` (approve it when asked), and `/a
 
 ## 1. Plan (Plan mode: Shift+Tab until "plan mode")
 
-> Read CLAUDE.md, SPEC.md and tests/landing.spec.ts. Propose the component structure, the copy for the hero, the three benefits and the pricing card (for Shopify store owners, no invented statistics), and the colour palette. Don't write code yet. List any requirement you think is ambiguous.
+> Read CLAUDE.md, SPEC.md and tests/landing.spec.ts, and use the versalo-design skill. Propose the component structure, the copy for the hero, the three benefits and the pricing card (for Shopify store owners, no invented statistics), and the colour palette. Don't write code yet. List any requirement you think is ambiguous.
 
 Review the plan, change what you don't like, then accept it.
 
@@ -25,7 +29,7 @@ Review the plan, change what you don't like, then accept it.
 
 ## 3. Look and review
 
-> Start `npm run serve` in the background and open the page with the Playwright MCP at 390x844 and 1280x800. Show me screenshots, then try the form: empty, "abc" as email, valid. Stop the server afterwards.
+> After building, start `npm run serve` and open http://127.0.0.1:4322/ with the Playwright MCP at 390x844 and 1280x800. Show me screenshots, then try the form: empty, "abc" as email, valid. Stop the server afterwards.
 
 > Use the spec-reviewer subagent to review the project. Then fix every FAIL and every high-severity finding, and tell me what you changed and why.
 
@@ -35,12 +39,9 @@ Read the diff yourself (`git diff`) before committing: especially the inline scr
 
 > Run the verify-landing skill up to step 4 and fix anything that keeps the mobile performance score below 0.95.
 
-## 5. Publish
+## 5. Release handoff
 
-1. Create a **public** GitHub repo `versalo-landing` (on github.com, or `gh repo create versalo-landing --public --source . --push`).
-2. On vercel.com: Add New, then Project, import the repo; Vercel detects Astro. Deploy.
-3. If the production URL is not `https://versalo-landing.vercel.app`, update `site` in `astro.config.mjs`, commit and push (Vercel redeploys on every push to `main`).
-
-> Run the verify-landing skill step 5 on the production URL, then write README.md (live URL, how to run, how each requirement was verified, the PageSpeed score with date, AI usage), commit and push.
-
-Then check the live URL yourself on https://pagespeed.web.dev (Mobile) and on your phone.
+1. Show the changes, tests and remaining manual checks. Follow the Git rules in CLAUDE.md. Pause for separate approval of every working-branch push.
+2. The owner reviews the repository and history before making it public, merges to main and sets up the Vercel production deployment.
+3. Compare the real production URL with `site` in astro.config.mjs. If needed, prepare a work-branch correction and repeat the handoff.
+4. After the owner confirms the production URL, run verify-landing in live mode. Report measured results. Prepare README changes on a work branch for owner review.
