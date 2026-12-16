@@ -1,0 +1,89 @@
+---
+// The pricing card (R3): plan "Starter", price "$19/month".
+const included = ['30 languages', 'One-click translation of your whole store', 'Made for Shopify stores'];
+---
+
+<div class="card" data-testid="pricing-card">
+  <p class="plan">Starter</p>
+  <p class="price"><span class="amount">$19</span>/month</p>
+  <p class="for">For Shopify store owners ready to sell abroad.</p>
+  <ul>
+    {
+      included.map((item) => (
+        <li>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <path
+              d="M5 12.5l4.5 4.5L19 7.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          {item}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .card {
+    min-width: 0;
+    padding: 28px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+  }
+
+  .plan {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    font-size: 0.9375rem;
+    font-weight: 800;
+  }
+
+  .price {
+    margin-top: 16px;
+    color: var(--color-text-muted);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .amount {
+    color: var(--color-text);
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .for {
+    margin-top: 8px;
+    color: var(--color-text-muted);
+  }
+
+  ul {
+    display: grid;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--color-border);
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  li svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--color-primary);
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+// Three benefit blocks (R2). Icons share one style: 28 px, 1.75 stroke, currentColor.
+const benefits = [
+  {
+    icon: 'globe',
+    title: 'Reach shoppers in their own language',
+    text: 'Versalo translates your store into 30 languages, so customers abroad can read about your products in the language they use every day.',
+  },
+  {
+    icon: 'click',
+    title: 'No translators, no copy-pasting',
+    text: 'One click translates your store. You don’t hire an agency, export text into spreadsheets or wait for files to come back.',
+  },
+  {
+    icon: 'store',
+    title: 'One store, every language',
+    text: 'Every language comes from the same Shopify store, so your products and brand look the same to every customer, wherever they shop from.',
+  },
+];
+
+const paths: Record<string, string> = {
+  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z',
+  click: 'M9 9l11 4-4.5 1.5L14 19 9 9ZM7.5 2.5l.8 2.6M2.5 7.5l2.6.8M4.2 4.2l1.9 1.9M13 4l-1.6 2.1M4 13l2.1-1.6',
+  store: 'M4 10v10h16V10M3 10l1.5-6h15L21 10M3 10c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3M10 20v-5h4v5',
+};
+---
+
+<section class="benefits" aria-labelledby="benefits-title">
+  <div class="container">
+    <h2 id="benefits-title">Why Versalo</h2>
+    <div class="grid">
+      {
+        benefits.map((b) => (
+          <article class="benefit" data-testid="benefit">
+            <span class="icon">
+              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+                <path
+                  d={paths[b.icon]}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h3>{b.title}</h3>
+            <p>{b.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .benefits {
+    padding-bottom: var(--space-section);
+  }
+
+  .grid {
+    display: grid;
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .benefit {
+    min-width: 0;
+    padding: 28px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+  }
+
+  .icon {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  h3 {
+    margin-bottom: 8px;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  p {
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+</style>
