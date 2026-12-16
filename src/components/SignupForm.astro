@@ -1,0 +1,151 @@
+---
+// Signup form (R4 to R7). There is no backend: a valid submit replaces the form with a success message
+// and pushes one generate_lead event. Don't run a formatter on this file: the push literal must stay exact.
+---
+
+<div class="form-card">
+  <form id="signup-form" method="post" novalidate>
+    <div class="field">
+      <label for="name">Your name</label>
+      <input id="name" name="name" type="text" autocomplete="name" aria-describedby="name-error" />
+      <p class="error" id="name-error"></p>
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        spellcheck="false"
+        aria-describedby="email-error"
+      />
+      <p class="error" id="email-error"></p>
+    </div>
+    <button class="button" type="submit">Sign up for Starter</button>
+  </form>
+
+  <div id="signup-success" role="status" tabindex="-1" hidden>
+    <p class="success-title">Thanks, you’re signed up for Versalo Starter.</p>
+    <p>This is a demo page, so no email will be sent.</p>
+  </div>
+</div>
+
+<script is:inline>
+window.dataLayer = window.dataLayer || [];
+(function () {
+  var form = document.getElementById("signup-form");
+  var success = document.getElementById("signup-success");
+  var nameInput = document.getElementById("name");
+  var emailInput = document.getElementById("email");
+  var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var submitted = false;
+
+  function setError(input, message) {
+    document.getElementById(input.id + "-error").textContent = message;
+    if (message) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  }
+
+  form.addEventListener("input", function (event) {
+    if (event.target === nameInput || event.target === emailInput) setError(event.target, "");
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (submitted) return;
+
+    var nameOk = nameInput.value.trim() !== "";
+    var emailOk = emailPattern.test(emailInput.value.trim());
+    setError(nameInput, nameOk ? "" : "Please enter your name.");
+    setError(emailInput, emailOk ? "" : "Please enter a valid email address.");
+    if (!nameOk || !emailOk) {
+      (nameOk ? emailInput : nameInput).focus();
+      return;
+    }
+
+    submitted = true;
+    form.remove();
+    success.hidden = false;
+    success.focus();
+    window.dataLayer.push({event: "generate_lead", plan: "starter"});
+  });
+})();
+</script>
+
+<style>
+  .form-card {
+    min-width: 0;
+    padding: 28px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+  }
+
+  form {
+    display: grid;
+    gap: 4px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--color-input-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-card);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 1.0625rem;
+  }
+
+  input[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  /* Reserve one line so an error doesn't push the layout down. */
+  .error {
+    min-height: 1.5rem;
+    margin-top: 4px;
+    color: var(--color-error);
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+
+  .button {
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  #signup-success {
+    padding: 4px 0;
+  }
+
+  #signup-success:focus {
+    outline: none;
+  }
+
+  #signup-success:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  .success-title {
+    margin-bottom: 8px;
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  #signup-success p:last-child {
+    color: var(--color-text-muted);
+  }
+</style>
